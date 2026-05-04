@@ -1,0 +1,44 @@
+# Project-specific
+.superpowers/
+GUIDE.md
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+*.whl
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Distribution / Packaging
+*.manifest
+*.spec
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.*
