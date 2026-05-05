@@ -1,15 +1,13 @@
 import pyray as rl
 from track import Track
 from car import car
-
+import math
 
 SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
 BG_COLOR = rl.Color(30, 30, 30, 255) 
 TRACK_CREATE = False
 START_POS = (450, 660)
-CAR = car(START_POS)
-TRACK = Track()
 ISHUMAN = True
 
 rl.init_window(SCREEN_WIDTH, SCREEN_HEIGHT, "RL Racer")
@@ -24,6 +22,10 @@ def draw_cursor_pos():
     rl.draw_circle(x, y, 10, rl.RED)
     rl.draw_text(f"({x}, {y})", x, y - 20, 20, rl.WHITE)
 
+def draw_values():
+    rl.draw_text(f"Speed: {c.speed:.2f}", 10, 10, 20, rl.WHITE)
+    rl.draw_text(f"Angle: {math.degrees(c.angle):.2f}", 10, 40, 20, rl.WHITE)
+
 def place_point():
     if rl.is_mouse_button_pressed(rl.MOUSE_LEFT_BUTTON):
         points.append((rl.get_mouse_x(), rl.get_mouse_y()))
@@ -35,6 +37,9 @@ def draw_points():
 
 
 if __name__ == "__main__":
+
+    c = car(START_POS)
+    track = Track()
     while not rl.window_should_close():
         rl.begin_drawing()
         rl.clear_background(BG_COLOR)
@@ -43,18 +48,21 @@ if __name__ == "__main__":
         if ISHUMAN:
             throttle = 1.0 if rl.is_key_down(rl.KEY_W) else 0.0
             steer    = -1.0 if rl.is_key_down(rl.KEY_A) else (1.0 if rl.is_key_down(rl.KEY_D) else 0.0)
-            CAR.update(throttle, steer, dt)
+            c.update(throttle, steer, dt)
 
-        TRACK.draw()
-        TRACK.draw_checkpoints()
-        CAR.draw()
+        track.draw()
+        track.draw_checkpoints()
+        c.draw()
 
+        c.alive = track.car_on_track(c)
+        
         if TRACK_CREATE: 
             draw_cursor_pos()
             place_point()
             draw_points()
 
-        
+        draw_values()
+
         rl.end_drawing()
     rl.close_window() 
     if TRACK_CREATE: print(points)

@@ -83,4 +83,4 @@ class Track:
         return False
 
     def car_on_track(self, car):
-        return all(self.point_on_track(cx, cy) for cx, cy in car_corners(*car.pos, car.angle))
+        return all(self.point_on_track(cx, cy) for cx, cy in car_corners(car.pos.x, car.pos.y, car.angle))
