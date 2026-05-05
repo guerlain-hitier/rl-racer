@@ -53,9 +53,10 @@ if __name__ == "__main__":
         track.draw()
         track.draw_checkpoints()
         c.draw()
+        c.draw_rays(track)
 
         c.alive = track.car_on_track(c)
-        
+
         if TRACK_CREATE: 
             draw_cursor_pos()
             place_point()

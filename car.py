@@ -64,30 +64,16 @@ class car:
         for cx, cy in car_corners(self.pos.x, self.pos.y, self.angle):
             rl.draw_circle(int(cx), int(cy), 5, rl.GREEN)
 
-    def cast_ray(self, angle, track, max_dist=500):
-        ox, oy = self.pos.x, self.pos.y # origin of the ray 
-        dx, dy = math.cos(angle), math.sin(angle) # direction of the ray
-        nearest = max_dist 
-        half_w = track.width / 2
-
-        for (ax, ay), (bx, by) in track.segments:
-            # segment direction and length
-            sx, sy = bx - ax, by - ay
-            seg_len = math.hypot(sx, sy)
-            if seg_len < 1e-10:
-                continue
-            # perpendicular unit normal
-            nx, ny = -sy / seg_len, sx / seg_len
-
-            # left and right border segments
-            for sign in (1, -1):
-                bax, bay = ax + sign * nx * half_w, ay + sign * ny * half_w
-                bbx, bby = bx + sign * nx * half_w, by + sign * ny * half_w
-                t = _ray_seg_intersect(ox, oy, dx, dy, bax, bay, bbx, bby)
-                if t is not None and t < nearest:
-                    nearest = t
-
-        return nearest
+    def cast_ray(self, angle, track, max_dist=500, step=3):
+        # march along the ray until the point leaves the track
+        ox, oy = self.pos.x, self.pos.y
+        dx, dy = math.cos(angle), math.sin(angle)
+        dist = 0.0
+        while dist < max_dist:
+            if not track.point_on_track(ox + dx * dist, oy + dy * dist):
+                return dist
+            dist += step
+        return max_dist
 
     def raycast(self, track):
         ray_offsets = [-90, -60, -30, 0, 30, 60, 90]
@@ -119,4 +105,26 @@ def _ray_seg_intersect(ox, oy, dx, dy, ax, ay, bx, by):
     s = ((ax - ox) * dy - (ay - oy) * dx) / denom
     if t >= 0 and 0 <= s <= 1:
         return t
+    return None
+
+def _ray_circle_intersect(ox, oy, dx, dy, cx, cy, r):
+    # ray O+t*D vs circle center C radius r — returns smallest t >= 0, or None
+    fx, fy = ox - cx, oy - cy
+    # skip if origin is inside this circle (car is on the track here)
+    if fx * fx + fy * fy < r * r:
+        return None
+    a = dx * dx + dy * dy
+    b = 2 * (fx * dx + fy * dy)
+    c = fx * fx + fy * fy - r * r
+    disc = b * b - 4 * a * c
+    if disc < 0:
+        return None
+    sqrt_disc = math.sqrt(disc)
+    t1 = (-b - sqrt_disc) / (2 * a)
+    t2 = (-b + sqrt_disc) / (2 * a)
+    # return nearest positive t
+    if t1 >= 0:
+        return t1
+    if t2 >= 0:
+        return t2
     return None
