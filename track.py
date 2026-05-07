@@ -3,7 +3,7 @@ import math
 from car import car_corners
 
 DEFAULT_PTS = [(176, 306), (196, 188), (307, 137), (483, 121), (574, 183), (637, 233), (701, 208), (684, 131), (766, 86), (894, 59), (1038, 89), (1092, 152), (1140, 251), (1158, 351), (1170, 500), (1127, 594), (959, 518), (843, 454), (801, 621), (576, 657), (354, 656), (189, 652), (59, 541), (36, 380)]
-
+START = (450, 660)
 def dist_to_seg(px, py, ax, ay, bx, by):
     # returns the distance from a point (px, py) to a segment (ax, ay) -> (bx, by)
     # segment vector -> a to b 
@@ -18,6 +18,7 @@ def dist_to_seg(px, py, ax, ay, bx, by):
 class Track:
     def __init__(self, waypoints=None, width=80):
         self.waypoints = waypoints or DEFAULT_PTS
+        self.start = START
         self.width = width
         self.segments = self._build_segments()
         self.checkpoints = self._build_checkpoints()

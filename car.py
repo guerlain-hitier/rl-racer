@@ -95,6 +95,10 @@ class car:
                 rl.Vector2(end_x, end_y),
                 rl.YELLOW,
             )
+    
+    def get_inputs(self, track):
+        return self.raycast(track) + [self.speed / MAX_SPEED, self.throttle]
+
 
 def _ray_seg_intersect(ox, oy, dx, dy, ax, ay, bx, by):
     ex, ey = bx - ax, by - ay
